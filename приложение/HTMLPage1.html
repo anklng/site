@@ -1,0 +1,992 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1.0">
+				<title>Realty CRM - Недвижимость</title>
+				<style>
+					* {
+					margin: 0;
+					padding: 0;
+					box-sizing: border-box;
+					}
+
+					body {
+					font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+					background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+					min-height: 100vh;
+					color: white;
+					padding-top: 80px;
+					}
+
+					.header {
+					position: fixed;
+					top: 0;
+					left: 0;
+					right: 0;
+					z-index: 999;
+					background: rgba(0, 0, 0, 0.5);
+					backdrop-filter: blur(10px);
+					padding: 12px 30px;
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+					flex-wrap: wrap;
+					gap: 10px;
+					}
+
+					.header .logo {
+					font-size: 22px;
+					font-weight: bold;
+					color: white;
+					text-decoration: none;
+					}
+
+					.header .logo span {
+					color: #4ade80;
+					}
+
+					.auth-buttons {
+					display: flex;
+					gap: 10px;
+					align-items: center;
+					flex-wrap: wrap;
+					}
+
+					.btn {
+					padding: 8px 20px;
+					border-radius: 30px;
+					border: none;
+					font-weight: 600;
+					cursor: pointer;
+					transition: 0.3s;
+					font-size: 14px;
+					}
+
+					.btn-primary {
+					background: white;
+					color: #667eea;
+					}
+
+					.btn-primary:hover {
+					transform: scale(1.05);
+					box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+					}
+
+					.btn-outline {
+					background: transparent;
+					color: white;
+					border: 1px solid white;
+					}
+
+					.btn-outline:hover {
+					background: white;
+					color: #667eea;
+					}
+
+					.btn-danger {
+					background: #ef4444;
+					color: white;
+					}
+
+					.btn-danger:hover {
+					background: #dc2626;
+					transform: scale(1.05);
+					}
+
+					.btn-success {
+					background: #22c55e;
+					color: white;
+					}
+
+					.btn-success:hover {
+					background: #16a34a;
+					transform: scale(1.05);
+					}
+
+					.container {
+					max-width: 1200px;
+					margin: 0 auto;
+					padding: 20px;
+					}
+
+					.page-title {
+					font-size: 36px;
+					margin-bottom: 10px;
+					display: flex;
+					align-items: center;
+					gap: 15px;
+					flex-wrap: wrap;
+					}
+
+					.subtitle {
+					font-size: 18px;
+					opacity: 0.8;
+					margin-bottom: 30px;
+					}
+
+					.stats {
+					display: grid;
+					grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+					gap: 15px;
+					margin-bottom: 30px;
+					}
+
+					.stat-card {
+					background: rgba(255, 255, 255, 0.15);
+					backdrop-filter: blur(10px);
+					border-radius: 16px;
+					padding: 20px;
+					text-align: center;
+					}
+
+					.stat-number {
+					font-size: 36px;
+					font-weight: bold;
+					}
+
+					.stat-label {
+					font-size: 13px;
+					opacity: 0.7;
+					margin-top: 5px;
+					}
+
+					.grid {
+					display: grid;
+					grid-template-columns: 2fr 1fr;
+					gap: 25px;
+					}
+
+					@media (max-width: 768px) {
+					.grid {
+					grid-template-columns: 1fr;
+					}
+					}
+
+					.card {
+					background: rgba(255, 255, 255, 0.1);
+					backdrop-filter: blur(10px);
+					border-radius: 20px;
+					padding: 25px;
+					}
+
+					.card h3 {
+					font-size: 20px;
+					margin-bottom: 20px;
+					border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+					padding-bottom: 10px;
+					}
+
+					.property-list {
+					max-height: 500px;
+					overflow-y: auto;
+					display: flex;
+					flex-direction: column;
+					gap: 12px;
+					}
+
+					.property-item {
+					background: rgba(255, 255, 255, 0.08);
+					border-radius: 12px;
+					padding: 15px;
+					cursor: pointer;
+					transition: 0.3s;
+					}
+
+					.property-item:hover {
+					background: rgba(255, 255, 255, 0.15);
+					transform: translateX(5px);
+					}
+
+					.property-header {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					flex-wrap: wrap;
+					}
+
+					.property-type {
+					font-weight: bold;
+					font-size: 16px;
+					}
+
+					.property-price {
+					color: #4ade80;
+					font-weight: bold;
+					}
+
+					.property-details {
+					font-size: 14px;
+					opacity: 0.8;
+					margin: 8px 0;
+					}
+
+					.property-address {
+					font-size: 13px;
+					opacity: 0.6;
+					}
+
+					.status-badge {
+					display: inline-block;
+					padding: 3px 12px;
+					border-radius: 20px;
+					font-size: 11px;
+					font-weight: bold;
+					}
+
+					.status-active {
+					background: #22c55e;
+					color: white;
+					}
+					.status-sold {
+					background: #ef4444;
+					color: white;
+					}
+					.status-reserved {
+					background: #f59e0b;
+					color: white;
+					}
+					.status-archived {
+					background: #6b7280;
+					color: white;
+					}
+
+					.empty-message {
+					text-align: center;
+					padding: 30px;
+					opacity: 0.6;
+					}
+
+					.form-group {
+					margin-bottom: 15px;
+					}
+
+					.form-group label {
+					display: block;
+					font-size: 13px;
+					margin-bottom: 4px;
+					opacity: 0.8;
+					}
+
+					.form-group input,
+					.form-group select {
+					width: 100%;
+					padding: 10px 12px;
+					border-radius: 10px;
+					border: none;
+					background: rgba(255, 255, 255, 0.15);
+					color: white;
+					font-size: 14px;
+					}
+
+					.form-group input::placeholder {
+					color: rgba(255, 255, 255, 0.4);
+					}
+
+					.form-group input:focus,
+					.form-group select:focus {
+					outline: 2px solid rgba(255, 255, 255, 0.3);
+					}
+
+					.modal {
+					display: none;
+					position: fixed;
+					top: 0;
+					left: 0;
+					width: 100%;
+					height: 100%;
+					background: rgba(0, 0, 0, 0.7);
+					justify-content: center;
+					align-items: center;
+					z-index: 1000;
+					}
+
+					.modal-content {
+					background: #2d3748;
+					border-radius: 20px;
+					padding: 30px;
+					max-width: 450px;
+					width: 90%;
+					max-height: 90vh;
+					overflow-y: auto;
+					color: white;
+					}
+
+					.modal-header {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					margin-bottom: 20px;
+					}
+
+					.modal-header h3 {
+					font-size: 22px;
+					}
+
+					.close-btn {
+					background: none;
+					border: none;
+					color: white;
+					font-size: 28px;
+					cursor: pointer;
+					opacity: 0.6;
+					transition: 0.3s;
+					}
+
+					.close-btn:hover {
+					opacity: 1;
+					transform: rotate(90deg);
+					}
+
+					.modal .btn {
+					width: 100%;
+					padding: 12px;
+					margin-top: 5px;
+					}
+
+					.status-message {
+					padding: 10px 15px;
+					border-radius: 10px;
+					margin-top: 15px;
+					display: none;
+					}
+
+					.status-message.success {
+					display: block;
+					background: rgba(34, 197, 94, 0.3);
+					border: 1px solid #22c55e;
+					}
+
+					.status-message.error {
+					display: block;
+					background: rgba(239, 68, 68, 0.3);
+					border: 1px solid #ef4444;
+					}
+
+					.footer {
+					text-align: center;
+					padding: 30px;
+					opacity: 0.5;
+					font-size: 14px;
+					}
+
+					@media (max-width: 600px) {
+					.header {
+					padding: 10px 15px;
+					}
+					.header .logo {
+					font-size: 18px;
+					}
+					.btn {
+					padding: 6px 14px;
+					font-size: 12px;
+					}
+					.page-title {
+					font-size: 26px;
+					}
+					}
+				</style>
+			</head>
+	<body>
+
+		<header class="header">
+			<a href="/site" class="logo">
+				🏠 Realty<span>CRM</span>
+			</a>
+			<div class="auth-buttons">
+				<button id="loginBtn" class="btn btn-primary" onclick="openLogin()">🔑 Вход</button>
+				<button id="registerBtn" class="btn btn-outline" onclick="openRegister()">📝 Регистрация</button>
+				<button id="logoutBtn" class="btn btn-danger" style="display:none;" onclick="logout()">🚪 Выйти</button>
+				<span id="userName" style="display:none; color: #4ade80; font-weight:600;"></span>
+			</div>
+		</header>
+
+		<div class="container">
+
+			<div class="page-title">
+				📋 Управление недвижимостью
+				<a href="/docs" target="_blank" style="font-size:14px; color:rgba(255,255,255,0.7); text-decoration:none; border:1px solid rgba(255,255,255,0.3); padding:4px 14px; border-radius:20px;">📖 Swagger</a>
+			</div>
+			<div class="subtitle">Добавляй, редактируй и отслеживай статус объектов</div>
+
+			<div class="stats">
+				<div class="stat-card">
+					<div class="stat-number" id="totalCount">0</div>
+					<div class="stat-label">Всего объектов</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-number" id="activeCount">0</div>
+					<div class="stat-label">Активных</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-number" id="soldCount">0</div>
+					<div class="stat-label">Продано</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-number" id="reservedCount">0</div>
+					<div class="stat-label">В резерве</div>
+				</div>
+			</div>
+
+			<div class="grid">
+				<div class="card">
+					<h3>📋 Список объектов</h3>
+					<div id="propertyList" class="property-list">
+						<div class="empty-message">⏳ Загрузка...</div>
+					</div>
+				</div>
+
+				<div class="card">
+					<h3>➕ Добавить объект</h3>
+					<form id="addPropertyForm">
+						<div class="form-group">
+							<label>Тип</label>
+							<select id="addType">
+								<option value="flat">🏢 Квартира</option>
+								<option value="house">🏠 Дом</option>
+								<option value="commercial">🏬 Коммерция</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Комнат</label>
+							<input type="number" id="addRooms" placeholder="Количество комнат" required="">
+                    </div>
+						<div class="form-group">
+							<label>Площадь (м²)</label>
+							<input type="number" step="0.1" id="addArea" placeholder="Площадь" required="">
+                    </div>
+						<div class="form-group">
+							<label>Цена (₽)</label>
+							<input type="number" id="addPrice" placeholder="Цена" required="">
+                    </div>
+						<div class="form-group">
+							<label>Адрес</label>
+							<input type="text" id="addAddress" placeholder="Полный адрес" required="">
+                    </div>
+						<button type="submit" class="btn btn-success">➕ Добавить</button>
+					</form>
+					<div id="addStatus" class="status-message"></div>
+				</div>
+			</div>
+
+			<div class="footer">
+				Realty CRM v1.0 | Работает на FastAPI + SQLite
+			</div>
+		</div>
+
+		<!-- МОДАЛКА РЕГИСТРАЦИИ -->
+		<div class="modal" id="registerModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3>📝 Регистрация</h3>
+					<button class="close-btn" onclick="closeModal('registerModal')">×</button>
+				</div>
+				<form id="registerForm">
+					<div class="form-group">
+						<label>Имя пользователя</label>
+						<input type="text" id="regUsername" placeholder="Введите имя" required="">
+                </div>
+					<div class="form-group">
+						<label>Email</label>
+						<input type="email" id="regEmail" placeholder="example@mail.ru" required="">
+                </div>
+					<div class="form-group">
+						<label>Пароль</label>
+						<input type="password" id="regPassword" placeholder="Минимум 6 символов" minlength="6" required="">
+                </div>
+					<button type="submit" class="btn btn-success">📝 Зарегистрироваться</button>
+				</form>
+				<div id="registerStatus" class="status-message"></div>
+			</div>
+		</div>
+
+		<!-- МОДАЛКА ВХОДА -->
+		<div class="modal" id="loginModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3>🔑 Вход</h3>
+					<button class="close-btn" onclick="closeModal('loginModal')">×</button>
+				</div>
+				<form id="loginForm">
+					<div class="form-group">
+						<label>Email</label>
+						<input type="email" id="loginEmail" placeholder="example@mail.ru" required="">
+                </div>
+					<div class="form-group">
+						<label>Пароль</label>
+						<input type="password" id="loginPassword" placeholder="Введите пароль" required="">
+                </div>
+					<button type="submit" class="btn btn-primary">🔑 Войти</button>
+				</form>
+				<div id="loginStatus" class="status-message"></div>
+				<p style="margin-top:15px; text-align:center; font-size:13px; opacity:0.6;">
+					Нет аккаунта? <a href="#" onclick="closeModal('loginModal'); openRegister(); return false;" style="color:#4ade80;">Зарегистрируйтесь</a>
+				</p>
+			</div>
+		</div>
+
+		<!-- МОДАЛКА РЕДАКТИРОВАНИЯ -->
+		<div class="modal" id="editModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h3>✏️ Редактировать объект</h3>
+					<button class="close-btn" onclick="closeModal('editModal')">×</button>
+				</div>
+				<form id="editPropertyForm">
+					<input type="hidden" id="editId">
+						<div class="form-group">
+							<label>Тип</label>
+							<select id="editType">
+								<option value="flat">🏢 Квартира</option>
+								<option value="house">🏠 Дом</option>
+								<option value="commercial">🏬 Коммерция</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Комнат</label>
+							<input type="number" id="editRooms" required="">
+                </div>
+						<div class="form-group">
+							<label>Площадь (м²)</label>
+							<input type="number" step="0.1" id="editArea" required="">
+                </div>
+						<div class="form-group">
+							<label>Цена (₽)</label>
+							<input type="number" id="editPrice" required="">
+                </div>
+						<div class="form-group">
+							<label>Адрес</label>
+							<input type="text" id="editAddress" required="">
+                </div>
+						<div class="form-group">
+							<label>Статус</label>
+							<select id="editStatus">
+								<option value="active">🟢 Активен</option>
+								<option value="sold">🔴 Продан</option>
+								<option value="reserved">🟡 В резерве</option>
+								<option value="archived">⚪ Архив</option>
+							</select>
+						</div>
+						<div style="display:flex; gap:10px; flex-wrap:wrap;">
+							<button type="submit" class="btn btn-success" style="flex:2;">💾 Сохранить</button>
+							<button type="button" class="btn btn-danger" style="flex:1;" onclick="deleteProperty()">🗑️ Удалить</button>
+						</div>
+					</form>
+				<div id="editStatus" class="status-message"></div>
+			</div>
+		</div>
+
+		<script>
+			const API_BASE = 'http://127.0.0.1:5000';
+
+			// ====== ТОКЕН ======
+			function getToken() {
+			return localStorage.getItem('access_token');
+			}
+
+			function setToken(token) {
+			localStorage.setItem('access_token', token);
+			}
+
+			function removeToken() {
+			localStorage.removeItem('access_token');
+			}
+
+			function isAuthenticated() {
+			return !!getToken();
+			}
+
+			// ====== ОБНОВЛЕНИЕ UI ======
+			function updateUIForAuth() {
+			const token = getToken();
+			const loginBtn = document.getElementById('loginBtn');
+			const registerBtn = document.getElementById('registerBtn');
+			const logoutBtn = document.getElementById('logoutBtn');
+			const userName = document.getElementById('userName');
+
+			if (token) {
+			loginBtn.style.display = 'none';
+			registerBtn.style.display = 'none';
+			logoutBtn.style.display = 'inline-block';
+			userName.style.display = 'inline-block';
+			fetchUserInfo();
+			} else {
+			loginBtn.style.display = 'inline-block';
+			registerBtn.style.display = 'inline-block';
+			logoutBtn.style.display = 'none';
+			userName.style.display = 'none';
+			}
+			}
+
+			async function fetchUserInfo() {
+			try {
+			const response = await fetch(`${API_BASE}/auth/me`, {
+			headers: { 'Authorization': `Bearer ${getToken()}` }
+			});
+			if (response.ok) {
+			const user = await response.json();
+			document.getElementById('userName').textContent = `👤 ${user.username}`;
+			}
+			} catch (e) {
+			console.error('Ошибка получения пользователя:', e);
+			}
+			}
+
+			// ====== МОДАЛЬНЫЕ ОКНА ======
+			function openRegister() {
+			document.getElementById('registerModal').style.display = 'flex';
+			document.getElementById('registerStatus').className = 'status-message';
+			document.getElementById('registerStatus').textContent = '';
+			}
+
+			function openLogin() {
+			document.getElementById('loginModal').style.display = 'flex';
+			document.getElementById('loginStatus').className = 'status-message';
+			document.getElementById('loginStatus').textContent = '';
+			}
+
+			function closeModal(id) {
+			document.getElementById(id).style.display = 'none';
+			}
+
+			window.onclick = function(event) {
+			if (event.target.classList.contains('modal')) {
+			event.target.style.display = 'none';
+			}
+			}
+
+			// ====== РЕГИСТРАЦИЯ ======
+			document.getElementById('registerForm').addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const statusEl = document.getElementById('registerStatus');
+
+			const userData = {
+			username: document.getElementById('regUsername').value.trim(),
+			email: document.getElementById('regEmail').value.trim(),
+			password: document.getElementById('regPassword').value
+			};
+
+			try {
+			const response = await fetch(`${API_BASE}/auth/register`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(userData)
+			});
+
+			const data = await response.json();
+
+			if (response.ok) {
+			statusEl.className = 'status-message success';
+			statusEl.textContent = '✅ Регистрация успешна! Теперь войдите.';
+			document.getElementById('registerForm').reset();
+			setTimeout(() => {
+			closeModal('registerModal');
+			openLogin();
+			}, 1500);
+			} else {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '❌ ' + (data.detail || 'Ошибка регистрации');
+			}
+			} catch (error) {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '❌ Ошибка соединения с сервером';
+			console.error(error);
+			}
+			});
+
+			// ====== ВХОД ======
+			document.getElementById('loginForm').addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const statusEl = document.getElementById('loginStatus');
+
+			const formData = new URLSearchParams();
+			formData.append('username', document.getElementById('loginEmail').value.trim());
+			formData.append('password', document.getElementById('loginPassword').value);
+
+			try {
+			const response = await fetch(`${API_BASE}/auth/login`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: formData
+			});
+
+			const data = await response.json();
+
+			if (response.ok) {
+			setToken(data.access_token);
+			statusEl.className = 'status-message success';
+			statusEl.textContent = '✅ Вход выполнен!';
+			document.getElementById('loginForm').reset();
+			setTimeout(() => {
+			closeModal('loginModal');
+			updateUIForAuth();
+			loadProperties();
+			}, 500);
+			} else {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '❌ ' + (data.detail || 'Неверный email или пароль');
+			}
+			} catch (error) {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '❌ Ошибка соединения с сервером';
+			console.error(error);
+			}
+			});
+
+			// ====== ВЫХОД ======
+			function logout() {
+			removeToken();
+			updateUIForAuth();
+			loadProperties();
+			}
+
+			// ====== ЗАГРУЗКА ОБЪЕКТОВ ======
+			async function loadProperties() {
+			const listEl = document.getElementById('propertyList');
+			listEl.innerHTML = '<div class="empty-message">⏳ Загрузка...</div>';
+
+			try {
+			const headers = {};
+			const token = getToken();
+			if (token) {
+			headers['Authorization'] = `Bearer ${token}`;
+			}
+
+			const response = await fetch(`${API_BASE}/properties`, { headers });
+
+			if (!response.ok) {
+			if (response.status === 401) {
+			listEl.innerHTML = '<div class="empty-message">🔒 Требуется авторизация. Войдите в систему.</div>';
+			return;
+			}
+			throw new Error('Ошибка загрузки');
+			}
+
+			const data = await response.json();
+			const properties = data.properties || [];
+
+			document.getElementById('totalCount').textContent = properties.length;
+			document.getElementById('activeCount').textContent = properties.filter(p => p.status === 'active').length;
+			document.getElementById('soldCount').textContent = properties.filter(p => p.status === 'sold').length;
+			document.getElementById('reservedCount').textContent = properties.filter(p => p.status === 'reserved').length;
+
+			if (properties.length === 0) {
+			listEl.innerHTML = '<div class="empty-message">📭 Нет объектов недвижимости</div>';
+			return;
+			}
+
+			listEl.innerHTML = properties.map(p => `
+			<div class="property-item" onclick="openEditModal(${p.id})">
+				<div class="property-header">
+					<span class="property-type">${getTypeIcon(p.type)} ${p.type === 'flat' ? 'Квартира' : p.type === 'house' ? 'Дом' : 'Коммерция'} (${p.rooms} комн.)</span>
+					<span class="property-price">${p.price.toLocaleString()} ₽</span>
+				</div>
+				<div class="property-details">📐 ${p.area} м²${p.land_area ? ` + ${p.land_area} сот.` : ''}</div>
+				<div class="property-address">📍 ${p.address}</div>
+				<div style="margin-top:8px;">
+					<span class="status-badge status-${p.status}">${getStatusText(p.status)}</span>
+					<span style="font-size:11px; opacity:0.4; margin-left:10px;">ID: ${p.id}</span>
+				</div>
+			</div>
+			`).join('');
+
+			} catch (error) {
+			console.error('Ошибка загрузки объектов:', error);
+			listEl.innerHTML = '<div class="empty-message">❌ Ошибка загрузки данных</div>';
+			}
+			}
+
+			function getTypeIcon(type) {
+			const icons = { 'flat': '🏢', 'house': '🏠', 'commercial': '🏬' };
+			return icons[type] || '🏠';
+			}
+
+			function getStatusText(status) {
+			const texts = {
+			'active': 'Активен',
+			'sold': 'Продан',
+			'reserved': 'В резерве',
+			'archived': 'Архив'
+			};
+			return texts[status] || status;
+			}
+
+			// ====== ДОБАВЛЕНИЕ ======
+			document.getElementById('addPropertyForm').addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const statusEl = document.getElementById('addStatus');
+
+			const token = getToken();
+			if (!token) {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '🔒 Требуется авторизация. Войдите в систему.';
+			return;
+			}
+
+			const propertyData = {
+			type: document.getElementById('addType').value,
+			rooms: parseInt(document.getElementById('addRooms').value),
+			area: parseFloat(document.getElementById('addArea').value),
+			price: parseInt(document.getElementById('addPrice').value),
+			address: document.getElementById('addAddress').value.trim(),
+			status: 'active'
+			};
+
+			try {
+			const response = await fetch(`${API_BASE}/properties`, {
+			method: 'POST',
+			headers: {
+			'Content-Type': 'application/json',
+			'Authorization': `Bearer ${token}`
+			},
+			body: JSON.stringify(propertyData)
+			});
+
+			const data = await response.json();
+
+			if (response.ok) {
+			statusEl.className = 'status-message success';
+			statusEl.textContent = '✅ Объект добавлен!';
+			document.getElementById('addPropertyForm').reset();
+			loadProperties();
+			} else {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '❌ ' + (data.detail || 'Ошибка добавления');
+			}
+			} catch (error) {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '❌ Ошибка соединения с сервером';
+			console.error(error);
+			}
+			});
+
+			// ====== РЕДАКТИРОВАНИЕ ======
+			let currentEditId = null;
+
+			async function openEditModal(id) {
+			const token = getToken();
+			if (!token) {
+			alert('🔒 Требуется авторизация');
+			return;
+			}
+
+			try {
+			const response = await fetch(`${API_BASE}/properties/${id}`, {
+			headers: { 'Authorization': `Bearer ${token}` }
+			});
+
+			if (!response.ok) {
+			alert('❌ Не удалось загрузить объект');
+			return;
+			}
+
+			const p = await response.json();
+
+			currentEditId = p.id;
+			document.getElementById('editId').value = p.id;
+			document.getElementById('editType').value = p.type;
+			document.getElementById('editRooms').value = p.rooms;
+			document.getElementById('editArea').value = p.area;
+			document.getElementById('editPrice').value = p.price;
+			document.getElementById('editAddress').value = p.address;
+			document.getElementById('editStatus').value = p.status;
+
+			document.getElementById('editStatus').className = 'status-message';
+			document.getElementById('editStatus').textContent = '';
+			document.getElementById('editModal').style.display = 'flex';
+
+			} catch (error) {
+			alert('❌ Ошибка загрузки объекта');
+			console.error(error);
+			}
+			}
+
+			// ====== СОХРАНЕНИЕ ИЗМЕНЕНИЙ ======
+			document.getElementById('editPropertyForm').addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const statusEl = document.getElementById('editStatus');
+
+			const token = getToken();
+			if (!token) {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '🔒 Требуется авторизация';
+			return;
+			}
+
+			const propertyData = {
+			type: document.getElementById('editType').value,
+			rooms: parseInt(document.getElementById('editRooms').value),
+			area: parseFloat(document.getElementById('editArea').value),
+			price: parseInt(document.getElementById('editPrice').value),
+			address: document.getElementById('editAddress').value.trim(),
+			status: document.getElementById('editStatus').value
+			};
+
+			try {
+			const response = await fetch(`${API_BASE}/properties/${currentEditId}`, {
+			method: 'PUT',
+			headers: {
+			'Content-Type': 'application/json',
+			'Authorization': `Bearer ${token}`
+			},
+			body: JSON.stringify(propertyData)
+			});
+
+			const data = await response.json();
+
+			if (response.ok) {
+			statusEl.className = 'status-message success';
+			statusEl.textContent = '✅ Объект обновлён!';
+			setTimeout(() => {
+			closeModal('editModal');
+			loadProperties();
+			}, 800);
+			} else {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '❌ ' + (data.detail || 'Ошибка обновления');
+			}
+			} catch (error) {
+			statusEl.className = 'status-message error';
+			statusEl.textContent = '❌ Ошибка соединения с сервером';
+			console.error(error);
+			}
+			});
+
+			// ====== УДАЛЕНИЕ ======
+			async function deleteProperty() {
+			if (!confirm('🗑️ Удалить объект #' + currentEditId + '?')) return;
+
+			const token = getToken();
+			if (!token) {
+			alert('🔒 Требуется авторизация');
+			return;
+			}
+
+			try {
+			const response = await fetch(`${API_BASE}/properties/${currentEditId}`, {
+			method: 'DELETE',
+			headers: { 'Authorization': `Bearer ${token}` }
+			});
+
+			if (response.ok) {
+			alert('✅ Объект удалён');
+			closeModal('editModal');
+			loadProperties();
+			} else {
+			const data = await response.json();
+			alert('❌ ' + (data.detail || 'Ошибка удаления'));
+			}
+			} catch (error) {
+			alert('❌ Ошибка соединения с сервером');
+			console.error(error);
+			}
+			}
+
+			// ====== ЗАПУСК ======
+			updateUIForAuth();
+			loadProperties();
+		</script>
+
+	</body>
+</html>
